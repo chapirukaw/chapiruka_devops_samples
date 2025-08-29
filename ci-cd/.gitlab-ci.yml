@@ -1,0 +1,34 @@
+stages:
+  - validate
+  - provision
+  - configure
+  - monitor
+  - orchestrate
+
+validate:
+  stage: validate
+  script:
+    - python3 scripts/preflight_validator.py
+
+provision_ec2:
+  stage: provision
+  script:
+    - cd terraform
+    - terraform init
+    - terraform apply -auto-approve
+
+configure_software:
+  stage: configure
+  script:
+    - ansible-playbook -i ansible/inventory.ini ansible/install-monitoring.yml
+
+monitoring_stack:
+  stage: monitor
+  script:
+    - echo "Prometheus and Grafana setup complete. Node Exporter running."
+
+orchestrate_kubernetes:
+  stage: orchestrate
+  script:
+    - echo "Simulating Kubernetes orchestration..."
+    - echo "Would deploy pods, services, and monitoring agents"

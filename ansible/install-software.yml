@@ -1,0 +1,33 @@
+- name: Install monitoring stack
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install Node Exporter
+      shell: |
+        wget https://github.com/prometheus/node_exporter/releases/download/v1.6.1/node_exporter-1.6.1.linux-amd64.tar.gz
+        tar -xzf node_exporter-1.6.1.linux-amd64.tar.gz
+        mv node_exporter-1.6.1.linux-amd64/node_exporter /usr/local/bin/
+        useradd -rs /bin/false node_exporter
+        echo '[Unit]
+        Description=Node Exporter
+        [Service]
+        User=node_exporter
+        ExecStart=/usr/local/bin/node_exporter
+        [Install]
+        WantedBy=multi-user.target' > /etc/systemd/system/node_exporter.service
+        systemctl daemon-reexec
+        systemctl enable node_exporter
+        systemctl start node_exporter
+
+    - name: Install Prometheus
+      shell: |
+        wget https://github.com/prometheus/prometheus/releases/download/v2.45.0/prometheus-2.45.0.linux-amd64.tar.gz
+        tar -xzf prometheus-2.45.0.linux-amd64.tar.gz
+        mv prometheus-2.45.0.linux-amd64 /opt/prometheus
+
+    - name: Install Grafana
+      shell: |
+        yum install -y https://dl.grafana.com/oss/release/grafana-10.2.2-1.x86_64.rpm
+        systemctl enable grafana-server
+        systemctl start grafana-server
